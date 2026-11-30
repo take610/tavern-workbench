@@ -1,0 +1,23 @@
+[package]
+name = "tavern-workbench"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+description = "A GUI workbench for manually testing the TavernGym (AutoTavern) engine"
+
+[[bin]]
+name = "tavern-workbench"
+path = "server/src/main.rs"
+
+[dependencies]
+# The engine. Point at a local checkout while developing it: see README ("Local engine").
+taverngym = { git = "https://github.com/take610/FreshTavern", branch = "main" }
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
+tower-http = { version = "0.6", features = ["fs"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.dev.package."*"]
+opt-level = 2

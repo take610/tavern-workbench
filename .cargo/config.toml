@@ -1,0 +1,3 @@
+# Uncomment to build against a local engine checkout (e.g. an unpushed branch):
+# [patch."https://github.com/take610/FreshTavern"]
+# taverngym = { path = "../freshtavern/crates/taverngym" }
