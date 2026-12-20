@@ -70,6 +70,8 @@ export const api = {
     call<Bundle>("POST", "/sessions", { seed, config, journal, p }),
   get: (id: number, p: number) => call<Bundle>("GET", `/sessions/${id}?p=${p}`),
   op: (id: number, op: Json, p: number) => call<Bundle>("POST", `/sessions/${id}/op`, { op, p }),
+  ops: (id: number, ops: Json[], p: number) => call<Bundle>("POST", `/sessions/${id}/ops`, { ops, p }),
+  remove: (id: number) => call<Json>("DELETE", `/sessions/${id}`),
   undo: (id: number, p: number) => call<Bundle>("POST", `/sessions/${id}/undo?p=${p}`),
   recipe: (id: number) => call<Json>("GET", `/sessions/${id}/journal`),
   stateUrl: (id: number) => `/api/sessions/${id}/state`,
@@ -78,6 +80,8 @@ export const api = {
   saveScenario: (name: string, body: Json) =>
     call<Json>("PUT", `/scenarios/${encodeURIComponent(name)}`, body),
   deleteScenario: (name: string) => call<Json>("DELETE", `/scenarios/${encodeURIComponent(name)}`),
+  traces: () => call<Json[]>("GET", "/traces"),
+  trace: (name: string) => call<Json>("GET", `/traces/${encodeURIComponent(name)}`),
   loadScenario: (name: string, p: number) =>
     call<Bundle>("POST", `/scenarios/${encodeURIComponent(name)}/load?p=${p}`),
 };

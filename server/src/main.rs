@@ -7,6 +7,7 @@
 
 mod ops;
 mod scenarios;
+mod traces;
 
 use std::collections::HashMap;
 use std::net::SocketAddr;
@@ -29,6 +30,7 @@ pub struct AppState {
     sessions: Mutex<HashMap<u64, Session>>,
     next_id: AtomicU64,
     scenario_dir: PathBuf,
+    trace_dir: PathBuf,
 }
 
 type Shared = Arc<AppState>;
@@ -63,12 +65,15 @@ async fn main() {
     let port: u16 = arg("--port").and_then(|p| p.parse().ok()).unwrap_or(5170);
     let scenario_dir = PathBuf::from(arg("--scenarios").unwrap_or_else(|| "scenarios".into()));
     let web_dir = PathBuf::from(arg("--web").unwrap_or_else(|| "web/dist".into()));
+    let trace_dir = PathBuf::from(arg("--traces").unwrap_or_else(|| "traces".into()));
     std::fs::create_dir_all(&scenario_dir).expect("create the scenario folder");
+    std::fs::create_dir_all(&trace_dir).expect("create the trace folder");
 
     let state = Arc::new(AppState {
         sessions: Mutex::new(HashMap::new()),
         next_id: AtomicU64::new(1),
         scenario_dir,
+        trace_dir,
     });
 
     let api = Router::new()
@@ -77,6 +82,7 @@ async fn main() {
         .route("/sessions", post(create_session))
         .route("/sessions/{id}", get(get_session).delete(delete_session))
         .route("/sessions/{id}/op", post(run_op))
+        .route("/sessions/{id}/ops", post(run_ops))
         .route("/sessions/{id}/undo", post(undo))
         .route("/sessions/{id}/journal", get(journal))
         .route("/sessions/{id}/state", get(state_dump))
@@ -88,6 +94,8 @@ async fn main() {
                 .delete(scenarios::delete),
         )
         .route("/scenarios/{name}/load", post(load_scenario))
+        .route("/traces", get(traces::list))
+        .route("/traces/{name}", get(traces::get_one))
         .with_state(state);
 
     let index = web_dir.join("index.html");
@@ -213,6 +221,34 @@ async fn run_op(State(st): State<Shared>, Path(id): Path<u64>, Json(req): Json<O
             let mut v = s.bundle(id, req.p);
             v["result"] = result;
             Ok(Json(v))
+        })
+    })
+    .await
+    .map_err(|e| ApiError(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+}
+
+#[derive(Deserialize)]
+struct OpsReq {
+    ops: Vec<Op>,
+    /// The seat whose view comes back.
+    #[serde(default)]
+    p: usize,
+}
+
+/// Several operations at once (the agent tab moving forward through a trace's journal); on an
+/// error none of them is kept.
+async fn run_ops(State(st): State<Shared>, Path(id): Path<u64>, Json(req): Json<OpsReq>) -> ApiResult {
+    let st2 = st.clone();
+    tokio::task::spawn_blocking(move || {
+        with_session(&st2, id, |s| {
+            s.check_seat(req.p).map_err(bad)?;
+            let (game, n) = (s.game.clone(), s.journal.len());
+            if let Err(e) = s.extend(&req.ops) {
+                s.game = game;
+                s.journal.truncate(n);
+                return Err(bad(e));
+            }
+            Ok(Json(s.bundle(id, req.p)))
         })
     })
     .await

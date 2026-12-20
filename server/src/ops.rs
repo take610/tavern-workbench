@@ -138,10 +138,21 @@ impl Session {
             config,
             journal: Vec::new(),
         };
-        for (i, op) in journal.iter().enumerate() {
-            s.run(op.clone()).map_err(|e| format!("step {} ({op:?}): {e}", i + 1))?;
-        }
+        s.extend(journal)?;
         Ok(s)
+    }
+
+    /// Apply `ops` in order. Unlike `run`, a failing op is not rolled back (no copy of the
+    /// game per op, which a long journal such as an agent trace would pay for): the caller
+    /// drops the session on an error.
+    pub fn extend(&mut self, ops: &[Op]) -> Result<(), String> {
+        for op in ops {
+            apply(&mut self.game, op).map_err(|e| format!("step {} ({op:?}): {e}", self.journal.len() + 1))?;
+            if !op.is_read_only() {
+                self.journal.push(op.clone());
+            }
+        }
+        Ok(())
     }
 
     pub fn check_seat(&self, p: usize) -> Result<(), String> {
