@@ -435,7 +435,7 @@ dependencies = [
 [[package]]
 name = "taverngym"
 version = "1.1.0"
-source = "git+https://github.com/take610/FreshTavern?branch=main#19de5e41bb9755658c4c9b69537b18f0bc92f9dd"
+source = "git+https://github.com/take610/FreshTavern?branch=main#cfe73b9890ce408805b7f8bb6218e2f8d39ec7a7"
 dependencies = [
  "serde",
  "serde_json",

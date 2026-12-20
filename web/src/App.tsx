@@ -4,12 +4,14 @@ import type { Bundle, CardInfo, Json, Meta } from "./api";
 import { TavernTab } from "./TavernTab";
 import { CombatTab } from "./CombatTab";
 import { ScenarioTab, describe } from "./ScenarioTab";
+import { AgentTab } from "./AgentTab";
 import type { Selection } from "./components/DebugPanel";
 
-type Tab = "tavern" | "combat" | "scenarios" | "log";
+type Tab = "tavern" | "combat" | "agent" | "scenarios" | "log";
 const TABS: [Tab, string][] = [
   ["tavern", "酒場テスト"],
   ["combat", "戦闘テスト"],
+  ["agent", "エージェント観戦"],
   ["scenarios", "シナリオ保存・読込"],
   ["log", "ログ"],
 ];
@@ -164,6 +166,15 @@ export default function App() {
           <TavernTab b={b} run={run} meta={meta} catalog={catalog} sel={sel} setSel={setSel} />
         ) : tab === "combat" ? (
           <CombatTab b={b} run={run} meta={meta} catalog={catalog} sel={sel} setSel={setSel} preview={preview} />
+        ) : tab === "agent" ? (
+          <AgentTab
+            onOpen={(nb) => {
+              show(nb);
+              setSel(null);
+              setTab("tavern");
+            }}
+            onError={onError}
+          />
         ) : tab === "scenarios" ? (
           <ScenarioTab
             b={b}

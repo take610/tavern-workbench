@@ -232,7 +232,7 @@ function HandCard({
   );
 }
 
-const PENDING_LABEL: Record<string, string> = {
+export const PENDING_LABEL: Record<string, string> = {
   hero: "ヒーローを選ぶ",
   discover: "発見",
   choose_one: "どちらかを選ぶ",
@@ -288,7 +288,7 @@ function targetLabel(t: Json, me: Json): string {
   return JSON.stringify(t);
 }
 
-function Extras({ me }: { me: Json }) {
+export function Extras({ me }: { me: Json }) {
   const items: [string, Json[]][] = [
     ["装身具", me.trinkets ?? []],
     ["クエスト", (me.quests ?? []).map((q: Json) => ({ ...q.quest, name: `${q.quest.name} ${q.progress}/${q.goal} → ${q.reward?.name}` }))],
