@@ -9,6 +9,8 @@ export interface Bundle {
   seat: number;
   view: Json;
   legal: { a: number; name: string }[];
+  /** Pick probabilities per Tavern slot, when the server has a pick model (else null). */
+  pick?: { probs: (number | null)[] | null; model: Json } | null;
   seats: Json[];
   log: string[];
   log_total: number;

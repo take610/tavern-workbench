@@ -236,6 +236,7 @@ impl Session {
             "seat": p,
             "view": debug::view(g, p),
             "legal": legal,
+            "pick": crate::pick::for_seat(g, p),
             "seats": seats,
             "log": &g.log[start..],
             "log_total": g.log.len(),
