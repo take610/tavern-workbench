@@ -28,6 +28,17 @@ python -m taverngym.rl trace runs/ppo/final.pt --seed 7 --out ../tavern-workbenc
 
 トレースはエンジンでの再生が前提なので、記録したときと同じエンジン(カード表)で見てください。
 
+## ピック確率
+
+FreshTavern の `taverngym.pick` で人間のリプレイから学習したピックモデルを読み込むと、酒場テストとエージェント観戦のショップの各カードに「ピック ○%」が出ます。今どれか1枚を買うなら、人間がそのカードを選ぶ確率です(買うかどうかの確率ではありません)。一番高いカードは塗りつぶしで表示します。
+
+```sh
+# FreshTavern 側でモデルを学習して書き出す
+python -m taverngym.pick export --data runs/replays.npz --out ../tavern-workbench/pick_model.json
+```
+
+サーバーは起動時に作業フォルダの `pick_model.json` を読みます(`--pick-model <ファイル>` で変更可)。ファイルがなければピック確率は出ません。計算はサーバー側(`server/src/pick.rs`)で、エンジンの観測(学習時と同じ符号化)から行います。
+
 ## 構成
 
 ```
@@ -49,7 +60,7 @@ cargo run --release
 # → http://127.0.0.1:5170 を開く
 ```
 
-オプション: `--port 5170`、`--scenarios <フォルダ>`、`--traces <フォルダ>`、`--web <ビルド済みUIのフォルダ>`。
+オプション: `--port 5170`、`--scenarios <フォルダ>`、`--traces <フォルダ>`、`--web <ビルド済みUIのフォルダ>`、`--pick-model <ピックモデルのJSON>`。
 
 UIを触りながら開発するときは、サーバーを `cargo run` で起動したまま、別のターミナルで `cd web && npm run dev` を実行し、http://127.0.0.1:5173 を開きます(`/api` は 5170 に転送されます)。
 

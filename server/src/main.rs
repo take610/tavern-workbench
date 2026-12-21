@@ -6,6 +6,7 @@
 //! the engine's card table changes, as long as the cards it uses still exist.
 
 mod ops;
+mod pick;
 mod scenarios;
 mod traces;
 
@@ -66,6 +67,21 @@ async fn main() {
     let scenario_dir = PathBuf::from(arg("--scenarios").unwrap_or_else(|| "scenarios".into()));
     let web_dir = PathBuf::from(arg("--web").unwrap_or_else(|| "web/dist".into()));
     let trace_dir = PathBuf::from(arg("--traces").unwrap_or_else(|| "traces".into()));
+    // Pick probabilities (FreshTavern `python -m taverngym.pick export`): `--pick-model`, or
+    // `pick_model.json` in the working folder when it exists.
+    let pick_path = arg("--pick-model")
+        .map(PathBuf::from)
+        .or_else(|| Some(PathBuf::from("pick_model.json")).filter(|p| p.exists()));
+    pick::init(pick_path.and_then(|p| match pick::PickModel::load(&p) {
+        Ok(m) => {
+            eprintln!("pick model: {}", m.info());
+            Some(m)
+        }
+        Err(e) => {
+            eprintln!("pick model not loaded: {e}");
+            None
+        }
+    }));
     std::fs::create_dir_all(&scenario_dir).expect("create the scenario folder");
     std::fs::create_dir_all(&trace_dir).expect("create the trace folder");
 

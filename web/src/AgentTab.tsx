@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api";
 import type { Bundle, Json } from "./api";
 import { Card, Zone } from "./components/Card";
+import { PickChip, PickInfo } from "./components/Pick";
 import { Replay } from "./CombatTab";
 import { Extras, PENDING_LABEL } from "./TavernTab";
 
@@ -631,10 +632,11 @@ function Position({ b, d, seat, onReplay }: { b: Bundle; d: Json; seat: number; 
         </div>
       ) : null}
 
-      <Zone title={`ショップ (${me.shop.length})`}>
+      <Zone title={`ショップ (${me.shop.length})`} extra={<PickInfo b={b} />}>
         {me.shop.map((c: Json, i: number) => (
           <Card key={c.sid ?? i} c={c} selected={isChosen("shop", i)}>
             {chips("shop", i)}
+            <PickChip b={b} i={i} />
           </Card>
         ))}
       </Zone>

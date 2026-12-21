@@ -3,6 +3,7 @@ import { actions, legal } from "./api";
 import type { Bundle, CardInfo, Json, Meta } from "./api";
 import { Card, Zone } from "./components/Card";
 import { DebugPanel, type Selection } from "./components/DebugPanel";
+import { PickChip, PickInfo } from "./components/Pick";
 
 type Run = (op: Json) => Promise<unknown>;
 
@@ -105,9 +106,10 @@ export function TavernTab({
 
         <Pending me={me} v={v} step={step} />
 
-        <Zone title={`ショップ (${me.shop.length})`}>
+        <Zone title={`ショップ (${me.shop.length})`} extra={<PickInfo b={b} />}>
           {me.shop.map((c: Json, i: number) => (
             <Card key={c.sid} c={c} selected={isSel("shop", i)} onClick={() => pick("shop", i)}>
+              <PickChip b={b} i={i} />
               <button disabled={!can(A.buy(i))} onClick={(e) => (e.stopPropagation(), step(A.buy(i)))}>
                 買う
               </button>
